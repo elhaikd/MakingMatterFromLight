@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html class="writer-html5" lang="en" data-content_root="../../">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>core.xray_lambertian_Pd &mdash; Monte Carlo BW Pair Production Simulation Documentation 1.0.0 documentation</title>
+      <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=80d5e7a1" />
+      <link rel="stylesheet" type="text/css" href="../../_static/css/theme.css?v=86f27845" />
+
+  
+  
+        <script src="../../_static/jquery.js?v=8dae8fb0"></script>
+        <script src="../../_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+        <script src="../../_static/documentation_options.js?v=8d563738"></script>
+        <script src="../../_static/doctools.js?v=888ff710"></script>
+        <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../_static/js/theme.js"></script>
+    <link rel="index" title="Index" href="../../genindex.html" />
+    <link rel="search" title="Search" href="../../search.html" /> 
+</head>
+
+<body class="wy-body-for-nav"> 
+  <div class="wy-grid-for-nav">
+    <nav data-toggle="wy-nav-shift" class="wy-nav-side">
+      <div class="wy-side-scroll">
+        <div class="wy-side-nav-search" >
+
+          
+          
+          <a href="../../index.html" class="icon icon-home">
+            Monte Carlo BW Pair Production Simulation Documentation
+          </a>
+<div role="search">
+  <form id="rtd-search-form" class="wy-form" action="../../search.html" method="get">
+    <input type="text" name="q" placeholder="Search docs" aria-label="Search docs" />
+    <input type="hidden" name="check_keywords" value="yes" />
+    <input type="hidden" name="area" value="default" />
+  </form>
+</div>
+        </div><div class="wy-menu wy-menu-vertical" data-spy="affix" role="navigation" aria-label="Navigation menu">
+              <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="../../core.html">core package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../visualisation.html">visualisation package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../theory.html">theory package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../analysis.html">analysis package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../data_analysis.html">data_analysis package</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../data_collection.html">data_collection package</a></li>
+</ul>
+
+        </div>
+      </div>
+    </nav>
+
+    <section data-toggle="wy-nav-shift" class="wy-nav-content-wrap"><nav class="wy-nav-top" aria-label="Mobile navigation menu" >
+          <i data-toggle="wy-nav-top" class="fa fa-bars"></i>
+          <a href="../../index.html">Monte Carlo BW Pair Production Simulation Documentation</a>
+      </nav>
+
+      <div class="wy-nav-content">
+        <div class="rst-content">
+          <div role="navigation" aria-label="Page navigation">
+  <ul class="wy-breadcrumbs">
+      <li><a href="../../index.html" class="icon icon-home" aria-label="Home"></a></li>
+          <li class="breadcrumb-item"><a href="../index.html">Module code</a></li>
+      <li class="breadcrumb-item active">core.xray_lambertian_Pd</li>
+      <li class="wy-breadcrumbs-aside">
+      </li>
+  </ul>
+  <hr/>
+</div>
+          <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
+           <div itemprop="articleBody">
+             
+  <h1>Source code for core.xray_lambertian_Pd</h1><div class="highlight"><pre>
+<span></span><span class="sd">&quot;&quot;&quot;</span>
+<span class="sd">Defines a Lambertian Xray source Characteristic of a</span>
+<span class="sd">Paladium source.</span>
+<span class="sd">cos^0.59(x) (Cary Colgan PhD)</span>
+<span class="sd">&quot;&quot;&quot;</span>
+<span class="kn">import</span> <span class="nn">numpy</span> <span class="k">as</span> <span class="nn">np</span>
+
+<span class="kn">from</span> <span class="nn">core.xray</span> <span class="kn">import</span> <span class="n">Xray</span>      <span class="c1">#pylint: disable=import-error</span>
+
+<div class="viewcode-block" id="XrayLambertianPd">
+<a class="viewcode-back" href="../../core.html#core.xray_lambertian_Pd.XrayLambertianPd">[docs]</a>
+<span class="k">class</span> <span class="nc">XrayLambertianPd</span><span class="p">(</span><span class="n">Xray</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Coordinates and distribution of the X-ray bath</span>
+<span class="sd">    Inherits from the Xray bath class</span>
+<span class="sd">    Uses a Germanium lambertian distribution for points instead</span>
+
+<span class="sd">    Overridden methods:</span>
+<span class="sd">        gen_xray_seed(mean: float, variance: float, **kwargs: float) -&gt; numpy.ndarray:</span>
+<span class="sd">            Generates Xray coordinates sampled from a lambertian, gaussian profile.</span>
+<span class="sd">        get_n_samples_total() -&gt; int:</span>
+<span class="sd">            Returns the total number of Xray coordinates generated</span>
+<span class="sd">            appropriate for a lambertian distribution.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+    <span class="k">def</span> <span class="fm">__init__</span><span class="p">(</span>
+            <span class="bp">self</span><span class="p">,</span>
+            <span class="n">fwhm</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+            <span class="n">rotation</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
+            <span class="n">n_samples_angular</span><span class="o">=</span><span class="mi">400</span><span class="p">,</span>
+            <span class="n">n_samples</span><span class="o">=</span><span class="mi">10</span>
+        <span class="p">):</span>
+        <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="n">fwhm</span><span class="p">,</span> <span class="n">rotation</span><span class="p">,</span> <span class="n">n_samples_angular</span><span class="p">,</span> <span class="n">n_samples</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">xray_coords</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_samples_lambert</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">gen_xray_seed</span><span class="p">(</span>
+            <span class="n">mean</span> <span class="o">=</span> <span class="o">-</span><span class="bp">self</span><span class="o">.</span><span class="n">get_fwhm</span><span class="p">(),</span>
+            <span class="n">variance</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_variance</span><span class="p">(),</span>
+            <span class="n">rotation</span><span class="o">=</span><span class="n">rotation</span><span class="p">,</span>
+            <span class="n">n_samples_angular</span> <span class="o">=</span> <span class="n">n_samples_angular</span><span class="p">,</span>
+            <span class="n">n_samples</span> <span class="o">=</span> <span class="n">n_samples</span><span class="p">,</span>
+            <span class="n">get_n_lambert</span> <span class="o">=</span> <span class="kc">True</span>
+        <span class="p">)</span>
+
+<div class="viewcode-block" id="XrayLambertianPd.gen_xray_seed">
+<a class="viewcode-back" href="../../core.html#core.xray_lambertian_Pd.XrayLambertianPd.gen_xray_seed">[docs]</a>
+    <span class="k">def</span> <span class="nf">gen_xray_seed</span><span class="p">(</span>
+            <span class="bp">self</span><span class="p">,</span>
+            <span class="n">mean</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+            <span class="n">variance</span><span class="p">:</span> <span class="nb">float</span><span class="p">,</span>
+            <span class="o">**</span><span class="n">kwargs</span>
+        <span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Generates a lambertian distribution of X ray pulse in 2D</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            mean (float): mean of distribution, radial position (m)</span>
+<span class="sd">            variance (float): variance of x-ray distribution (mm^2)</span>
+<span class="sd">            **kwargs: optional keyword arguments.</span>
+<span class="sd">                rotation (float, optional): rotation of the Xray source</span>
+<span class="sd">                or the kapton tape angle (rad). Defaults to 0.</span>
+<span class="sd">                n_samples_angular (int, optional): Number of angles to sample. Defaults to 400</span>
+<span class="sd">                n_samples (int, optional): Number of samples per angle. Defaults to 10.</span>
+<span class="sd">                get_n_lambert (bool, optional): If True, returns the number of generated</span>
+<span class="sd">                samples along with the coordinates. Defaults to False.</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            np.ndarray[list[float]]: list of coordinates for distribution points</span>
+<span class="sd">            int (conditional): number of samples taken</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="c1"># kwargs ##################################################################################</span>
+        <span class="n">rotation</span> <span class="o">=</span> <span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;rotation&#39;</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
+        <span class="n">n_samples_angular</span> <span class="o">=</span> <span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;n_samples_angular&#39;</span><span class="p">,</span> <span class="mi">400</span><span class="p">)</span>
+        <span class="n">n_samples</span> <span class="o">=</span> <span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;n_samples&#39;</span><span class="p">,</span> <span class="mi">10</span><span class="p">)</span>
+        <span class="n">get_n_lambert</span> <span class="o">=</span> <span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">&#39;get_n_lambert&#39;</span><span class="p">,</span> <span class="kc">False</span><span class="p">)</span>
+
+        <span class="n">coords</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="n">n_lambert</span> <span class="o">=</span> <span class="mi">0</span>
+        <span class="c1">#rotate distribution 180 degrees</span>
+        <span class="n">angles</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mi">0</span> <span class="o">+</span> <span class="n">rotation</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">+</span> <span class="n">rotation</span><span class="p">,</span> <span class="n">n_samples_angular</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">theta</span> <span class="ow">in</span> <span class="n">angles</span><span class="p">:</span>
+            <span class="c1"># estimated lambert distribution</span>
+            <span class="k">if</span> <span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="o">/</span><span class="mi">2</span> <span class="o">-</span> <span class="n">theta</span> <span class="o">+</span> <span class="n">rotation</span> <span class="p">)</span> <span class="o">&gt;=</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="n">lambert_samples</span> <span class="o">=</span> <span class="nb">round</span><span class="p">(</span><span class="n">n_samples</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span><span class="o">/</span><span class="mi">2</span> <span class="o">-</span> <span class="n">theta</span> <span class="o">+</span> <span class="n">rotation</span> <span class="p">)</span> <span class="o">**</span> <span class="mf">0.59</span><span class="p">)</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">lambert_samples</span> <span class="o">=</span> <span class="mi">0</span>
+            <span class="c1"># random distribution centred at 0</span>
+            <span class="n">ndist</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="n">mean</span><span class="p">,</span> <span class="n">variance</span><span class="p">,</span> <span class="n">lambert_samples</span><span class="p">)</span>
+
+            <span class="c1">#rotation matrix</span>
+            <span class="n">rot_matrix</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span>
+                <span class="p">[</span> <span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">theta</span><span class="p">),</span> <span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">theta</span><span class="p">)],</span>
+                <span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="n">theta</span><span class="p">),</span> <span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span><span class="n">theta</span><span class="p">)]</span> <span class="p">])</span>
+
+            <span class="c1">#append coords</span>
+            <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">ndist</span><span class="p">:</span>
+                <span class="n">rotated_coords</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">matmul</span><span class="p">(</span><span class="n">rot_matrix</span><span class="p">,</span> <span class="p">[</span><span class="n">k</span><span class="p">,</span> <span class="mi">0</span><span class="p">])</span>
+                <span class="n">coords</span><span class="o">.</span><span class="n">append</span><span class="p">([</span><span class="n">rotated_coords</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">rotated_coords</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span> <span class="n">theta</span><span class="p">])</span>
+            <span class="n">n_lambert</span> <span class="o">+=</span> <span class="n">lambert_samples</span>
+
+        <span class="k">if</span> <span class="n">get_n_lambert</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">coords</span><span class="p">),</span> <span class="n">n_lambert</span>
+
+        <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">(</span><span class="n">coords</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="XrayLambertianPd.resample">
+<a class="viewcode-back" href="../../core.html#core.xray_lambertian_Pd.XrayLambertianPd.resample">[docs]</a>
+    <span class="k">def</span> <span class="nf">resample</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">phi</span><span class="o">=</span><span class="mi">0</span><span class="p">):</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Resamples xray distribution depending</span>
+<span class="sd">        on azimuthal angle</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            phi (float): _description_</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">if</span> <span class="n">phi</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="n">n_samples</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_n_samples</span><span class="p">()</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">n_samples</span> <span class="o">=</span> <span class="nb">round</span><span class="p">(</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_n_samples</span><span class="p">()</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">cos</span><span class="p">(</span> <span class="n">phi</span> <span class="p">)</span> <span class="o">**</span> <span class="mf">0.4</span> <span class="p">)</span>
+
+        <span class="bp">self</span><span class="o">.</span><span class="n">xray_coords</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_samples_lambert</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">gen_xray_seed</span><span class="p">(</span>
+            <span class="n">mean</span> <span class="o">=</span> <span class="o">-</span><span class="bp">self</span><span class="o">.</span><span class="n">get_fwhm</span><span class="p">(),</span>
+            <span class="n">variance</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_variance</span><span class="p">(),</span>
+            <span class="n">rotation</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_rotation</span><span class="p">(),</span>
+            <span class="n">n_samples_angular</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_n_samples_angular</span><span class="p">(),</span>
+            <span class="n">n_samples</span> <span class="o">=</span> <span class="n">n_samples</span><span class="p">,</span>
+            <span class="n">get_n_lambert</span> <span class="o">=</span> <span class="kc">True</span>
+        <span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="XrayLambertianPd.get_n_samples_total">
+<a class="viewcode-back" href="../../core.html#core.xray_lambertian_Pd.XrayLambertianPd.get_n_samples_total">[docs]</a>
+    <span class="k">def</span> <span class="nf">get_n_samples_total</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">int</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">&quot;&quot;&quot;Access method for n_samples_total</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            int: total number of xray coordinates generated</span>
+<span class="sd">        &quot;&quot;&quot;</span>
+        <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">n_samples_lambert</span></div>
+</div>
+
+</pre></div>
+
+           </div>
+          </div>
+          <footer>
+
+  <hr/>
+
+  <div role="contentinfo">
+    <p>&#169; Copyright 2025, Timothy Chew.</p>
+  </div>
+
+  Built with <a href="https://www.sphinx-doc.org/">Sphinx</a> using a
+    <a href="https://github.com/readthedocs/sphinx_rtd_theme">theme</a>
+    provided by <a href="https://readthedocs.org">Read the Docs</a>.
+   
+
+</footer>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script>
+      jQuery(function () {
+          SphinxRtdTheme.Navigation.enable(true);
+      });
+  </script> 
+
+</body>
+</html>
