@@ -1,15 +1,5 @@
 """
 main.py
-
-Main module, write all your scripts in here
-"""
-"""
-Defines the class simulation, which simulates the interaction
-between the Xray bath and Gamma pulse using a Monte Carlo method.
-Performs basic simulation tasks such as predicting hits,
-detecting hits, and plotting.
-Designed as a subclass to more in-depth simulation tasks
-such as visualisation and estimating positron pairs produced
 """
 
 import numpy as np
@@ -199,7 +189,7 @@ def mean_cs_bw(angles_or_pairs):
     """
     Computes the average Breit-Wheeler cross-section by dynamically loading
     and sampling the Xray and Gamma spectra repositories, matching the data 
-    handling logic inside est_npairs.
+    handling logic inside est_npairs. AI has been used to generate this script.
 
     Parameters
     ----------
@@ -272,7 +262,7 @@ def mean_cs_bw(angles_or_pairs):
 def get_random_angles(n_samples: int, rotation_deg: float = 0.0) -> np.ndarray:
     """
     Generates an array of realistic random collision angles (in radians)
-    based on the experimental angular spread of the X-ray bath.
+    based on the experimental angular spread of the X-ray bath. AI has been used to generate this script.
 
     Parameters
     ----------
@@ -405,7 +395,7 @@ def read_data(filename):
     return x,y,z,px,py,pz
 
 
-def numberofhits(factor,coeff,N_gamma_real):
+def numberofhits(factor,coeff,N_gamma_real,n_shots):
     """
     Simulates the experiment with detectors with a first size multiplied by factor using a Monte Carlo method, uses verify_bw with a size multiplied by coeff , then by applying different ratios the number of hits can be found.
     """
@@ -415,8 +405,11 @@ def numberofhits(factor,coeff,N_gamma_real):
     #Initialisation with a first shot
     xray=XrayLambertian3D(fwhm=1.0,rotation=0,n_samples=50)
     mean_cs=mean_cs_bw(get_random_angles(5000))
+    
+    #Import the data of the experiment
     xray_data = XraySpectra(r'theory/energy_spectra/data/XrayBath/XraySpectra/',resolution=0.5)
     gamma_data = GammaSpectra(r'theory/energy_spectra/data/GammaSpectra/Fig4b_GammaSpecLineouts.mat')
+    
     gamma_energy_sample = gamma_data.sample_pdf(385) #385 will be multiplied by n_events in create_g4bl_file
     print('0')
     result=create_g4bl_file(gamma_energy_sample,"22",xray,mean_cs,factor)
@@ -429,13 +422,14 @@ def numberofhits(factor,coeff,N_gamma_real):
     comparaison = len(gamma_x)
     result=verify_bw(gamma_x,gamma_y,gamma_z,gamma_px,gamma_py,gamma_pz,coords,xray, xray_data,coeff)#To verify that the hits are indeed in the BW cross-section
     total_pairs_produced+=result[0]
+    
     #Used to see the issues
     side_list+=result[1]
     Ex_list+=result[2]
     Eg_list+=result[3]
     angle_list+=result[4]
     
-    time=np.linspace(1,100,5)    
+    time=np.linspace(1,100,n_shots-1)    
     for t in time:
         print(t)
         xray.move_xrays(t)
@@ -468,14 +462,14 @@ def numberofhits(factor,coeff,N_gamma_real):
     total_pairs_real = total_pairs_produced * ratio_flux * ratio_geometry
     actual_number = total_pairs_real / Charge_pC
     actual_number*=1.12 #Coefficient of the benchmark
-    actual_number/=6 #10 shots
+    actual_number/=n_shots #10 shots
+    
+    #Uncertainty
     rel_sq = (1 / total_pairs_produced) + (7 / Charge_pC)**2 + (3e7 / N_gamma_real)**2 + (0.5e12 / n_X_real)**2
     uncertainty = actual_number * np.sqrt(rel_sq)
     
     return actual_number,uncertainty,total_pairs_produced
 
-
-    return actual_number,total_pairs_produced,uncertainty
 
 def verify_bw(gamma_x,gamma_y,gamma_z,gamma_px,gamma_py,gamma_pz,coords,xray, xray_data,coeff):
     """
@@ -522,7 +516,7 @@ def verify_bw(gamma_x,gamma_y,gamma_z,gamma_px,gamma_py,gamma_pz,coords,xray, xr
 
 
 start_time = time.time()
-print((numberofhits(1.5e9,10,7e7)))
+print((numberofhits(1.5e9,10,7e7,2)))
 end_time = time.time()
 execution_time = end_time - start_time
 minutes = int(execution_time // 60)
