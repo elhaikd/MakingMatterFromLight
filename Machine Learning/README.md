@@ -1,6 +1,6 @@
 # Timepix3 Multi-Task CNN Reconstruction
 
-This directory contains a PyTorch Convolutional Neural Network (CNN) pipeline trained on Timepix3 $256 \times 256$ pixel matrices to perform joint particle classification and parameter regression.
+This directory contains a PyTorch Convolutional Neural Network (CNN) pipeline trained on Timepix3 $256 \times 256$ pixel matrices to perform joint particle classification and parameter regression. The scripts have been written with Gemini AI.
 
 ## Features
 - **Binary Classification:** Charged leptons ($e^\pm$) vs photons ($\gamma$).
